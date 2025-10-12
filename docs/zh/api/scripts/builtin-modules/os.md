@@ -1,3 +1,7 @@
+---
+outline: deep
+---
+
 # os
 
 系统操作模块，属于内置模块，无需使用[import](/zh/api/scripts/builtin-modules/import)导入，可直接脚本域调用其接口。
@@ -8,7 +12,9 @@
 os 模块里面只有部分readonly接口（例如：`os.getenv`, `os.arch`）是可以在描述域中使用，其他接口只能在脚本域中使用，例如：`os.cp`, `os.rm`等
 :::
 
-## os.cp
+## 文件系统操作
+
+### os.cp
 
 - 复制文件或目录
 
@@ -52,7 +58,7 @@ os.cp("src/**.h", "/tmp/", {rootdir = "src"})
 os.cp("/xxx/foo", "/xxx/bar", {symlink = true})
 ```
 
-## os.mv
+### os.mv
 
 - 移动重命名文件或目录
 
@@ -66,7 +72,7 @@ os.mv("$(builddir)/test1", "$(tmpdir)")
 os.mv("$(builddir)/libtest.a", "$(builddir)/libdemo.a")
 ```
 
-## os.rm
+### os.rm
 
 - 删除文件或目录树
 
@@ -77,7 +83,7 @@ os.rm("$(builddir)/inc/**.h")
 os.rm("$(builddir)/lib/")
 ```
 
-## os.trycp
+### os.trycp
 
 - 尝试复制文件或目录
 
@@ -88,7 +94,7 @@ if os.trycp("file", "dest/file") then
 end
 ```
 
-## os.trymv
+### os.trymv
 
 - 尝试移动文件或目录
 
@@ -99,7 +105,7 @@ if os.trymv("file", "dest/file") then
 end
 ```
 
-## os.tryrm
+### os.tryrm
 
 - 尝试删除文件或目录
 
@@ -110,7 +116,7 @@ if os.tryrm("file") then
 end
 ```
 
-## os.cd
+### os.cd
 
 - 进入指定目录
 
@@ -136,13 +142,13 @@ local oldir = os.cd("./src")
 os.cd(oldir)
 ```
 
-## os.rmdir
+### os.rmdir
 
 - 仅删除目录
 
 如果不是目录就无法删除。
 
-## os.mkdir
+### os.mkdir
 
 - 创建目录
 
@@ -152,7 +158,7 @@ os.cd(oldir)
 os.mkdir("$(tmpdir)/test", "$(builddir)/inc")
 ```
 
-## os.isdir
+### os.isdir
 
 - 判断是否为目录
 
@@ -164,7 +170,7 @@ if os.isdir("src") then
 end
 ```
 
-## os.isfile
+### os.isfile
 
 - 判断是否为文件
 
@@ -176,7 +182,7 @@ if os.isfile("$(builddir)/libxxx.a") then
 end
 ```
 
-## os.exists
+### os.exists
 
 - 判断文件或目录是否存在
 
@@ -194,7 +200,7 @@ if os.exists("$(builddir)/libxxx.a") then
 end
 ```
 
-## os.dirs
+### os.dirs
 
 - 遍历获取指定目录下的所有目录
 
@@ -207,7 +213,7 @@ for _, dir in ipairs(os.dirs("$(builddir)/inc/**")) do
 end
 ```
 
-## os.files
+### os.files
 
 - 遍历获取指定目录下的所有文件
 
@@ -220,7 +226,7 @@ for _, filepath in ipairs(os.files("$(builddir)/inc/*.h")) do
 end
 ```
 
-## os.filedirs
+### os.filedirs
 
 - 遍历获取指定目录下的所有文件和目录
 
@@ -233,7 +239,23 @@ for _, filedir in ipairs(os.filedirs("$(builddir)/**")) do
 end
 ```
 
-## os.run
+### os.ln
+
+- 为一个文件或目录创建符号链接
+
+```lua
+-- 创建一个指向 "tmp.txt" 文件的符号链接 "tmp.txt.ln"
+os.ln("xxx.txt", "xxx.txt.ln")
+```
+
+### os.readlink
+
+- 返回符号链接指向的实际路径
+
+
+## 命令运行
+
+### os.run
 
 - 安静运行原生shell命令
 
@@ -254,7 +276,7 @@ os.run("ls -l $(builddir)")
 如果必须使用此接口运行shell程序，请自行使用[config.plat](#config-plat)接口判断平台支持。
 :::
 
-## os.runv
+### os.runv
 
 - 安静运行原生shell命令，带参数列表
 
@@ -270,13 +292,13 @@ os.runv("echo", {"hello", "xmake!"})
 os.runv("echo", {"hello", "xmake!"}, {envs = {PATH = "xxx;xx", CFLAGS = "xx"}})
 ```
 
-## os.exec
+### os.exec
 
 - 回显运行原生shell命令
 
 与[os.run](#os-run)接口类似，唯一的不同是，此接口执行shell程序时，是带回显输出的，一般调试的时候用的比较多
 
-## os.execv
+### os.execv
 
 - 回显运行原生shell命令，带参数列表
 
@@ -304,7 +326,7 @@ stdout/stderr/stdin 可以同时支持：文件路径、文件对象、管道对
 
 我们也可以通过`os.getenvs()`接口获取当前所有的环境变量，然后改写部分后传入envs参数。
 
-## os.iorun
+### os.iorun
 
 - 安静运行原生shell命令并获取输出内容
 
@@ -316,7 +338,7 @@ stdout/stderr/stdin 可以同时支持：文件路径、文件对象、管道对
 local outdata, errdata = os.iorun("echo hello xmake!")
 ```
 
-## os.iorunv
+### os.iorunv
 
 - 安静运行原生shell命令并获取输出内容，带参数列表
 
@@ -332,23 +354,9 @@ local outdata, errdata = os.iorunv("echo", {"hello", "xmake!"})
 local outdata, errdata = os.iorunv("echo", {"hello", "xmake!"}, {envs = {PATH = "xxx;xx", CFLAGS = "xx"}}
 ```
 
-## os.getenv
+## 路径获取
 
-- 获取系统环境变量
-
-```lua
-print(os.getenv("PATH"))
-```
-
-## os.setenv
-
-- 设置系统环境变量
-
-```lua
-os.setenv("HOME", "/tmp/")
-```
-
-## os.tmpdir
+### os.tmpdir
 
 - 获取临时目录
 
@@ -364,13 +372,13 @@ print(path.join(os.tmpdir(), "file.txt"))
 print("$(tmpdir)/file.txt")
 ```
 
-## os.tmpfile
+### os.tmpfile
 
 - 获取临时文件路径
 
 用于获取生成一个临时文件路径，仅仅是个路径，文件需要自己创建。
 
-## os.curdir
+### os.curdir
 
 - 获取当前目录路径
 
@@ -378,7 +386,7 @@ print("$(tmpdir)/file.txt")
 
 用法参考：[os.tmpdir](#os-tmpdir)。
 
-## os.filesize
+### os.filesize
 
 - 获取文件大小
 
@@ -386,7 +394,7 @@ print("$(tmpdir)/file.txt")
 print(os.filesize("/tmp/a"))
 ```
 
-## os.scriptdir
+### os.scriptdir
 
 - 获取当前描述脚本的路径
 
@@ -394,165 +402,85 @@ print(os.filesize("/tmp/a"))
 
 用法参考：[os.tmpdir](#os-tmpdir)。
 
-## os.programdir
+### os.programdir
 
 - 获取xmake安装主程序脚本目录
 
 跟[$(programdir)](/zh/api/description/builtin-variables#var-programdir)结果一致，只不过是直接获取返回一个变量，可以用后续字符串维护。
 
-## os.programfile
+### os.programfile
 
 - 获取xmake可执行文件路径
 
-## os.projectdir
+### os.projectdir
 
 - 获取工程主目录
 
 跟[$(projectdir)](/zh/api/description/builtin-variables#var-projectdir)结果一致，只不过是直接获取返回一个变量，可以用后续字符串维护。
 
-## os.arch
+### os.workingdir
+
+- 获取工作目录
+
+## 信息获取
+
+### os.arch
 
 - 获取当前系统架构
 
 也就是当前主机系统的默认架构，例如我在`linux x86_64`上执行xmake进行构建，那么返回值是：`x86_64`
 
-## os.host
+### os.host
 
 - 获取当前主机的操作系统
 
 跟[$(host)](/zh/api/description/builtin-variables#var-host)结果一致，例如我在`linux x86_64`上执行xmake进行构建，那么返回值是：`linux`
 
-## os.subhost
+### os.subhost
 
 - 获取当前子系统，如：在Windows上的msys、cygwin
 
-## os.subarch
+### os.subarch
 
 - 获取子系统架构
 
-## os.is_host
+### os.is_host
 
 - 判断给定系统是否为当前系统
 
-## os.is_arch
+### os.is_arch
 
 - 判断给定架构是否为当前架构
 
-## os.is_subhost
+### os.is_subhost
 
 - 判断给定子系统是否为当前子系统
 
-## os.is_subarch
+### os.is_subarch
 
 - 判断给定子系统架构是否为当前子系统架构
 
-## os.ln
+### os.features
 
-- 为一个文件或目录创建符号链接
+- 获取系统特性，包括路径分隔符和环境变量的路径分隔符
 
-```lua
--- 创建一个指向 "tmp.txt" 文件的符号链接 "tmp.txt.ln"
-os.ln("xxx.txt", "xxx.txt.ln")
-```
-
-## os.readlink
-
-- 读取符号链接内容
-
-## os.raise
-
-- 抛出一个异常并且中止当前脚本运行
-
-```lua
--- 抛出一个带 "an error occurred" 信息的异常
-os.raise("an error occurred")
-```
-
-::: tip 注意
-推荐使用与 `os.raise` 等价的内置接口 `raise`，用法与 `os.raise` 一致
-:::
-
-## os.raiselevel
-
-- 与 [os.raise](#os-raise) 类似但是可以指定异常等级
-
-```lua
--- 抛出一个带 "an error occurred" 信息的异常
-os.raiselevel(3, "an error occurred")
-```
-
-## os.features
-
-- 获取系统特性
-
-## os.getenvs
-
-- 获取所有当前系统变量
-
-```lua
-local envs = os.getenvs()
--- home directory (on linux)
-print(envs["HOME"])
-```
-
-## os.setenvs
-
-- 使用给定系统变量替换当前所有系统变量，并返回旧系统变量
-
-## os.addenvs
-
-- 向当前系统变量添加新变量，并且返回所有旧系统变量
-
-```lua
-os.setenvs({EXAMPLE = "a/path"}) -- add a custom variable to see addenvs impact on it
-
-local oldenvs = os.addenvs({EXAMPLE = "some/path/"})
-print(os.getenvs()["EXAMPLE"]) --got some/path/;a/path
-print(oldenvs["EXAMPLE"]) -- got a/path
-```
-
-## os.joinenvs
-
-- 拼接系统变量，与 [os.addenvs](#os-addenvs) 类似，但是不会对当前环境变量产生影响，若第二个参数为 `nil`，则使用原有环境变量
-
-```lua
--- os.joinenvs(envs, oldenvs)
---
--- @param envs      table 类型，新插入的环境变量
---
--- @param oldenvs   table 类型，被插入的环境变量，若为 nil, 则为原有环境变量
---
--- @return          table 类型，拼接后的环境变量
-local envs0 = {CUSTOM = "a/path"}
-local envs1 = {CUSTOM = "some/path/"}
-print(os.joinenvs(envs0, envs1)) -- result is : { CUSTION = "a/path;some/path/" }
-```
-
-## os.setenvp
-
-- 使用给定分隔符设置环境变量
-
-## os.workingdir
-
-- 获取工作目录
-
-## os.isroot
+### os.isroot
 
 - 判断xmake是否以管理员权限运行
 
-## os.fscase
+### os.fscase
 
 - 判断操作系统的文件系统是否大小写敏感
 
-## os.term
+### os.term
 
 - 获取当前终端 (windows-terminal, vscode, xterm, ...)
 
-## os.shell
+### os.shell
 
 - 获取当前shell (pwsh, cmd, bash, zsh, ...)
 
-## os.cpuinfo
+### os.cpuinfo
 
 - 获取当前CPU信息
 
@@ -570,7 +498,7 @@ print(os.cpuinfo())
 print(os.cpuinfo("march")) -- probably got "Alder Lake"
 ```
 
-## os.meminfo
+### os.meminfo
 
 - 获取内存信息
 
@@ -585,6 +513,95 @@ print(os.meminfo())
 print(os.meminfo("pagesize")) -- probably got 4096
 ```
 
-## os.default_njob
+### os.default_njob
 
 - 获取默认编译任务数
+
+## 环境变量
+
+### os.getenv
+
+- 获取系统环境变量
+
+```lua
+print(os.getenv("PATH"))
+```
+
+### os.setenv
+
+- 设置系统环境变量
+
+```lua
+os.setenv("HOME", "/tmp/")
+```
+
+### os.getenvs
+
+- 获取所有当前系统变量
+
+```lua
+local envs = os.getenvs()
+-- home directory (on linux)
+print(envs["HOME"])
+```
+
+### os.setenvs
+
+- 使用给定系统变量替换当前所有系统变量，并返回旧系统变量
+
+### os.addenvs
+
+- 向当前系统变量添加新变量，并且返回所有旧系统变量
+
+```lua
+os.setenvs({EXAMPLE = "a/path"}) -- add a custom variable to see addenvs impact on it
+
+local oldenvs = os.addenvs({EXAMPLE = "some/path/"})
+print(os.getenvs()["EXAMPLE"]) --got some/path/;a/path
+print(oldenvs["EXAMPLE"]) -- got a/path
+```
+
+### os.joinenvs
+
+- 拼接系统变量，与 [os.addenvs](#os-addenvs) 类似，但是不会对当前环境变量产生影响，若第二个参数为 `nil`，则使用原有环境变量
+
+```lua
+-- os.joinenvs(envs, oldenvs)
+--
+-- @param envs      table 类型，新插入的环境变量
+--
+-- @param oldenvs   table 类型，被插入的环境变量，若为 nil, 则为原有环境变量
+--
+-- @return          table 类型，拼接后的环境变量
+local envs0 = {CUSTOM = "a/path"}
+local envs1 = {CUSTOM = "some/path/"}
+print(os.joinenvs(envs0, envs1)) -- result is : { CUSTION = "a/path;some/path/" }
+```
+
+### os.setenvp
+
+- 使用给定分隔符设置环境变量
+
+## 其他工具
+
+### os.raise
+
+- 抛出一个异常并且中止当前脚本运行
+
+```lua
+-- 抛出一个带 "an error occurred" 信息的异常
+os.raise("an error occurred")
+```
+
+::: tip 注意
+推荐使用与 `os.raise` 等价的内置接口 `raise`，用法与 `os.raise` 一致
+:::
+
+### os.raiselevel
+
+- 与 [os.raise](#os-raise) 类似但是可以指定异常等级
+
+```lua
+-- 抛出一个带 "an error occurred" 信息的异常
+os.raiselevel(3, "an error occurred")
+```
