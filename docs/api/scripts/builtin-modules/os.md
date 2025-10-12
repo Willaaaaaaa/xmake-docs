@@ -573,7 +573,7 @@ The result is: `{ CUSTOM = "a/path;some/path/" }`
 
 ### os.getenv
 
-- Get system environment variables
+- Gets the value of a specified environment variable
 
 ```lua
 print(os.getenv("PATH"))

@@ -292,6 +292,16 @@ os.runv("echo", {"hello", "xmake!"})
 os.runv("echo", {"hello", "xmake!"}, {envs = {PATH = "xxx;xx", CFLAGS = "xx"}})
 ```
 
+### os.isexec
+
+- 判断一个文件是否是可执行的
+
+```lua
+if os.isexec("path/to/file.exe") then
+    os.run("path/to/file.exe")
+end
+```
+
 ### os.exec
 
 - 回显运行原生shell命令
@@ -521,7 +531,7 @@ print(os.meminfo("pagesize")) -- probably got 4096
 
 ### os.getenv
 
-- 获取系统环境变量
+- 获取指定系统环境变量的值
 
 ```lua
 print(os.getenv("PATH"))
@@ -529,10 +539,19 @@ print(os.getenv("PATH"))
 
 ### os.setenv
 
-- 设置系统环境变量
+- 设置指定系统环境变量的值
 
 ```lua
 os.setenv("HOME", "/tmp/")
+```
+
+### os.addenv
+
+- 添加指定系统环境变量的值
+
+```lua
+-- 添加 'bin' 到 PATH
+os.addenv("PATH", "bin")
 ```
 
 ### os.getenvs
@@ -547,11 +566,11 @@ print(envs["HOME"])
 
 ### os.setenvs
 
-- 使用给定系统变量替换当前所有系统变量，并返回旧系统变量
+- 使用给定的多个系统变量替换当前的系统变量，并返回旧系统变量表
 
 ### os.addenvs
 
-- 向当前系统变量添加新变量，并且返回所有旧系统变量
+- 向当前系统变量追加多个新变量，并且返回添加前的旧系统变量
 
 ```lua
 os.setenvs({EXAMPLE = "a/path"}) -- add a custom variable to see addenvs impact on it
@@ -582,6 +601,10 @@ print(os.joinenvs(envs0, envs1)) -- result is : { CUSTION = "a/path;some/path/" 
 
 - 使用给定分隔符设置环境变量
 
+### os.addenvp
+
+- 使用给定分隔符追加环境变量
+
 ## 其他工具
 
 ### os.raise
@@ -605,3 +628,7 @@ os.raise("an error occurred")
 -- 抛出一个带 "an error occurred" 信息的异常
 os.raiselevel(3, "an error occurred")
 ```
+
+### os.exit
+
+- 退出当前程序
