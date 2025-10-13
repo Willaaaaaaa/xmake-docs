@@ -627,3 +627,38 @@ os.raiselevel(3,"an error occurred")
 ### os.exit
 
 - Exit the program
+
+### os.argv
+
+Parse a command string into a table of arguments
+- Content wrapped in `"` or `'` is treated as a single complete argument.
+- Spaces are used as separators when there are no quotes.
+- Follow escape rules. `\\` -> `\`, `\"` -> `"`
+- When the second optional argument `{splitonly = true}` is passed, it will preserve quotes and not process escapes after splitting by spaces.
+
+```lua
+print(os.argv('gcc -o "my program" main.c -I./include'))
+-- {"gcc", "-o", "my program", "main.c", "-I./include"}
+
+print(os.argv('-DTEST="hello world" -DTEST2="hello world2"'))
+-- {"-DTEST=hello world", "-DTEST2=hello world2"}
+
+print(os.argv('-DTEST="hello world" -DTEST2="hello world2"', {splitonly = true}))
+-- {"-DTEST="hello world"", "-DTEST2="hello world2""}
+```
+
+### os.args
+
+Perform the inverse operation of `os.argv`. It is used to convert a table of arguments into a correctly command string.
+
+- Join the arguments in the table with spaces.
+- If an argument contains a space, it will be automatically wrapped in quotes. When wrapping, any `"` and `\` within the argument are automatically escaped.
+- When the optional `{escape = true}` argument is passed, it will force the escaping of all `\` characters in all arguments.
+
+```lua
+print(os.args({"gcc", "-o", "my program", "main.c", "-I./include"}))
+-- gcc -o "my program" main.c -I./include
+
+print(os.args({"D:\\dev\\test"}))                   -- D:\dev\test
+print(os.args({"D:\\dev\\test"}, {escape = true}))  -- D:\\dev\\test
+```

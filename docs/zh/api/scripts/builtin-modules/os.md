@@ -632,3 +632,37 @@ os.raiselevel(3, "an error occurred")
 ### os.exit
 
 - 退出当前程序
+
+### os.argv
+
+将一个命令字符串解析为一个参数表。
+- 单引号或双引号包裹的内容会被视为一个完整的参数
+- 没有引号时使用空格作为分隔符
+- 遵循转义规则，即 `\\` -> `\`, `\"` -> `"`
+- 当传入第二个参数 `{splitonly = true}` 时按照空格进行分割后保留引号、不处理转义。
+
+```lua
+print(os.argv('gcc -o "my program" main.c -I./include'))
+-- {"gcc", "-o", "my program", "main.c", "-I./include"}
+
+print(os.argv('-DTEST="hello world" -DTEST2="hello world2"'))
+-- {"-DTEST=hello world", "-DTEST2=hello world2"}
+
+print(os.argv('-DTEST="hello world" -DTEST2="hello world2"', {splitonly = true}))
+-- {"-DTEST="hello world"", "-DTEST2="hello world2""}
+```
+
+### os.args
+
+执行 `os.argv` 的逆操作。用于将一个参数表转换为格式正确的命令字符串。
+- 使用空格连接表中的参数
+- 如果某个参数中含有空格，则自动用双引号进行包裹。在包裹参数时，会自动转义参数中的 `"` 和 `\`
+- 当传入 {escape = true} 选项时，会强制转义所有参数中的 `\`
+
+```lua
+print(os.args({"gcc", "-o", "my program", "main.c", "-I./include"}))
+-- gcc -o "my program" main.c -I./include
+
+print(os.args({"D:\\dev\\test"}))                   -- D:\dev\test
+print(os.args({"D:\\dev\\test"}, {escape = true}))  -- D:\\dev\\test
+```
